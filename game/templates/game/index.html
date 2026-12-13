@@ -1,0 +1,94 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scissors, paper, stone</title>
+<style>
+  :root { --ink:#14181f; --muted:#5f6b7a; --line:#e6e9ee; --accent:#e2603c; --win:#1f7a4d; --loss:#c0392b; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+         background:#fbf9f6; color:var(--ink); padding:24px; }
+  .card { width:100%; max-width:520px; background:#fff; border:1px solid var(--line);
+          border-radius:20px; padding:28px 26px 24px; box-shadow:0 12px 40px rgba(20,24,31,.06); }
+  h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.4px; }
+  .lede { color:var(--muted); font-size:14.5px; margin:0 0 22px; }
+
+  .board { display:flex; align-items:center; justify-content:space-between; gap:10px;
+           background:#fbf9f6; border:1px solid var(--line); border-radius:14px;
+           padding:16px 18px; margin-bottom:18px; min-height:104px; }
+  .side { text-align:center; flex:1; }
+  .side .who { font-size:11.5px; text-transform:uppercase; letter-spacing:.09em; color:var(--muted); }
+  .side .pick { font-size:40px; line-height:1.2; margin-top:4px; }
+  .side .name { font-size:13px; color:var(--muted); }
+  .vs { font-size:12px; color:#9aa5b1; }
+  .verdict { text-align:center; font-size:16px; font-weight:600; margin:-6px 0 18px; }
+  .verdict.win { color:var(--win); } .verdict.loss { color:var(--loss); } .verdict.draw { color:var(--muted); }
+
+  .moves { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .move { border:1px solid var(--line); background:#fff; border-radius:14px; padding:14px 8px 11px;
+          cursor:pointer; text-align:center; transition:.15s ease; }
+  .move:hover { transform:translateY(-2px); border-color:#d8dde5; box-shadow:0 8px 20px rgba(20,24,31,.07); }
+  .move:active { transform:translateY(0); }
+  .move .emoji { font-size:30px; display:block; }
+  .move .label { font-size:13px; font-weight:600; margin-top:6px; }
+
+  .score { display:flex; justify-content:space-between; margin-top:22px; padding-top:16px;
+           border-top:1px solid var(--line); font-size:13px; color:var(--muted); }
+  .score b { color:var(--ink); }
+  .reset { color:var(--muted); text-decoration:none; border-bottom:1px dotted #c7cdd6; }
+  .reset:hover { color:var(--ink); }
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>Scissors, paper, stone</h1>
+  <p class="lede">Pick a move. The computer picks one back. Your score stays on this device.</p>
+
+  <div class="board">
+    <div class="side">
+      <div class="who">You</div>
+      {% if result %}
+        <div class="pick">{{ result.mine.0 }}</div><div class="name">{{ result.mine.1 }}</div>
+      {% else %}
+        <div class="pick">·</div><div class="name">not yet</div>
+      {% endif %}
+    </div>
+    <div class="vs">vs</div>
+    <div class="side">
+      <div class="who">Computer</div>
+      {% if result %}
+        <div class="pick">{{ result.theirs.0 }}</div><div class="name">{{ result.theirs.1 }}</div>
+      {% else %}
+        <div class="pick">·</div><div class="name">waiting</div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if result %}
+    <div class="verdict {{ result.outcome }}">
+      {% if result.outcome == "win" %}You win.{% elif result.outcome == "loss" %}You lose.{% else %}Draw.{% endif %}
+      {{ result.line }}
+    </div>
+  {% endif %}
+
+  <form method="post" action="{% url 'play' %}">
+    {% csrf_token %}
+    <div class="moves">
+      {% for key, value in choices.items %}
+        <button class="move" type="submit" name="choice" value="{{ key }}">
+          <span class="emoji">{{ value.0 }}</span>
+          <span class="label">{{ value.1 }}</span>
+        </button>
+      {% endfor %}
+    </div>
+  </form>
+
+  <div class="score">
+    <span>Won <b>{{ score.wins }}</b> &nbsp; Lost <b>{{ score.losses }}</b> &nbsp; Drawn <b>{{ score.draws }}</b></span>
+    <a class="reset" href="{% url 'reset' %}">Reset</a>
+  </div>
+</main>
+</body>
+</html>
